@@ -165,6 +165,16 @@ def run_policy(policy, s0, max_steps):
     
     return int(t), float(cost)
 
+# Step 7 - value_features
+import numpy as np
+
+
+def value_features(states):
+    """Features (1, theta^2, theta * omega, omega^2) for each state: float array (N, 4). A single state gives (1, 4)."""
+    s = np.atleast_2d(np.asarray(states, dtype=float))
+    theta, omega = s[:, 0], s[:, 1]
+    return np.column_stack([np.ones_like(theta), theta**2, theta * omega, omega**2])
+
 # Step 10 - linearize
 import numpy as np
 
