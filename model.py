@@ -86,3 +86,21 @@ def collect_transitions(n_episodes, max_steps, rng):
         np.asarray(S2, dtype=float).reshape(-1, 2)
     )
 
+# Step 10 - linearize
+import numpy as np
+
+
+def linearize(f, s0, u0, eps=1e-5):
+    """Central-difference Jacobians of f(state, u) at (s0, u0). Returns (A, B) with shapes (n, n) and (n, 1)."""
+    s0 = np.asarray(s0, dtype=float)
+    n = s0.shape[0]
+    A = np.empty((n, n))
+
+    for j in range(n):
+        e = np.zeros(n)
+        e[j] = eps
+        A[:, j] = (np.asarray(f(s0 + e, u0)) - np.asarray(f(s0 - e, u0))) / (2 * eps)
+    
+    B = ((np.asarray(f(s0, u0 + eps)) - np.asarray(f(s0, u0 - eps))) / (2 * eps)).reshape(n, 1)
+    return A, B
+

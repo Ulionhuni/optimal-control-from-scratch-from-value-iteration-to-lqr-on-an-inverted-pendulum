@@ -13,6 +13,7 @@ python scaffold.py
 - [x] **1.** pendulum_step
 - [x] **2.** discretize
 - [x] **3.** collect_transitions
+- [x] **10.** linearize
 
 ---
 
