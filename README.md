@@ -13,8 +13,11 @@ python scaffold.py
 - [x] **1.** pendulum_step
 - [x] **2.** discretize
 - [x] **3.** collect_transitions
+- [x] **4.** estimate_model
+- [x] **6.** run_policy
 - [x] **10.** linearize
 - [x] **11.** lqr_gains
+- [x] **12.** lqr_controller
 
 ---
 

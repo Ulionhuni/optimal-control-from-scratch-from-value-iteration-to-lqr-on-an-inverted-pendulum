@@ -86,6 +86,62 @@ def collect_transitions(n_episodes, max_steps, rng):
         np.asarray(S2, dtype=float).reshape(-1, 2)
     )
 
+# Step 4 - estimate_model
+import numpy as np
+
+
+def estimate_model(s_idx, a_idx, rewards, s2_idx, n_states, n_actions):
+    """Count transitions into P (n_states, n_actions, n_states) and average rewards into R (n_states, n_actions).
+    Unvisited pairs lead to the last state with reward -FALL_COST; the last state is terminal with reward 0."""
+    s = np.asarray(s_idx, dtype=int)
+    a = np.asarray(a_idx, dtype=int)
+    s2 = np.asarray(s2_idx, dtype=int)
+    r = np.asarray(rewards, dtype=float)
+    fallen = n_states - 1 
+
+    # Counting 
+    counts = np.zeros((n_states, n_actions, n_states))
+    np.add.at(counts, (s, a, s2), 1.0)
+    r_sum = np.zeros((n_states, n_actions))
+    np.add.at(r_sum, (s, a), r)
+
+    visits = counts.sum(axis=2) # N(s, a)
+    seen = visits > 0
+    
+    # Visited pairs: empirical frequencies and mean rewards
+    # Unvisited pairs: pessimistic default.
+    P = np.zeros((n_states, n_actions, n_states))
+    R = np.full((n_states, n_actions), -FALL_COST)
+    P[seen] = counts[seen] / visits[seen][:, None]
+    R[seen] = r_sum[seen] / visits[seen]
+    P[~seen, fallen] = 1.0
+
+    # The fallen state is terminal
+    P[fallen] = 0.0
+    P[fallen, :, fallen] = 1.0
+    R[fallen] = 0.0
+
+    return P, R
+
+# Step 6 - run_policy
+import numpy as np
+
+
+def run_policy(policy, s0, max_steps):
+    """Run policy(state, t) in the simulator from s0 until the pendulum falls or max_steps torques were applied.
+    Returns (steps, cost): the number of torques applied and the summed stage_cost of those steps."""
+    state = np.array(s0, dtype=float)
+    cost = 0.0
+    t = 0
+
+    while t < max_steps and abs(state[0]) <= THETA_FAIL:
+        u = policy(state.copy(), t)
+        cost += float(stage_cost(state, u))
+        state = pendulum_step(state, u)
+        t += 1
+    
+    return int(t), float(cost)
+
 # Step 10 - linearize
 import numpy as np
 
@@ -122,4 +178,22 @@ def lqr_gains(A, B, Q, R, Q_final, horizon):
         P[t] = Q + A.T @ Pn @ (A - B @ K[t])
     
     return K, P
+
+# Step 12 - lqr_controller
+import numpy as np
+
+
+def lqr_controller(gains, u_max=None):
+    """Return policy(state, t) that gives u = -gains[t] @ state as a float, limited to [-u_max, u_max] when
+    u_max is not None."""
+    gains = np.asarray(gains, dtype=float)
+
+    def policy(state, t):
+        x = np.asarray(state, dtype=float)
+        u = -(gains[t] @ x)[0]
+        if u_max is not None:
+            u = np.clip(u, -u_max, u_max)
+        return float(u)
+    
+    return policy
 
