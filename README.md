@@ -14,6 +14,7 @@ python scaffold.py
 - [x] **2.** discretize
 - [x] **3.** collect_transitions
 - [x] **10.** linearize
+- [x] **11.** lqr_gains
 
 ---
 

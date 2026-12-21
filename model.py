@@ -104,3 +104,22 @@ def linearize(f, s0, u0, eps=1e-5):
     B = ((np.asarray(f(s0, u0 + eps)) - np.asarray(f(s0, u0 - eps))) / (2 * eps)).reshape(n, 1)
     return A, B
 
+# Step 11 - lqr_gains
+import numpy as np
+
+
+def lqr_gains(A, B, Q, R, Q_final, horizon):
+    """Backward Riccati recursion. Returns (K, P): gains K of shape (horizon, m, n) with u_t = -K[t] @ x_t, and
+    cost-to-go matrices P of shape (horizon + 1, n, n) with P[horizon] = Q_final."""
+    n, m = B.shape
+    K = np.zeros((horizon, m, n))
+    P = np.zeros((horizon + 1, n, n))
+
+    P[horizon] = Q_final
+    for t in range(horizon - 1, -1, -1):
+        Pn = P[t + 1]
+        K[t] = np.linalg.solve(R + B.T @ Pn @ B, B.T @ Pn @ A)
+        P[t] = Q + A.T @ Pn @ (A - B @ K[t])
+    
+    return K, P
+
