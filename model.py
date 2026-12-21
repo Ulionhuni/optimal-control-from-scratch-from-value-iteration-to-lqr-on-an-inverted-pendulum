@@ -47,3 +47,42 @@ def discretize(states, n_theta, n_omega, omega_max):
     idx[np.abs(theta) > THETA_FAIL] = n_theta * n_omega # all fallen states share one index
     return int(idx[0]) if single else idx
 
+# Step 3 - collect_transitions
+import numpy as np
+
+
+def collect_transitions(n_episodes, max_steps, rng):
+    """Random-torque rollouts from random starts. Returns (S, A, R, S2): states (N, 2), action indices (N,),
+    rewards (N,) and next states (N, 2). An episode ends after the transition that makes the pendulum fall."""
+    S, A, R, S2 = [], [], [], []
+
+    for _ in range(n_episodes):
+        theta0 = rng.uniform(-THETA_FAIL, THETA_FAIL) # angle
+        omega0 = rng.uniform(-2.0, 2.0) # veloicty
+        state = np.array([theta0, omega0], dtype=float)
+
+        for _ in range(max_steps):
+            a = int(rng.integers(len(TORQUES)))
+            u = TORQUES[a]
+            next_state = pendulum_step(state, u)
+
+            r = -float(stage_cost(state, u))
+            fallen = abs(next_state[0]) > THETA_FAIL
+            if fallen:
+                r -= FALL_COST
+            
+            S.append(state)
+            A.append(a)
+            R.append(r)
+            S2.append(next_state)
+
+            if fallen:
+                break
+            state = next_state
+    return (
+        np.asarray(S, dtype=float).reshape(-1, 2),
+        np.asarray(A, dtype=int),
+        np.asarray(R, dtype=float),
+        np.asarray(S2, dtype=float).reshape(-1, 2)
+    )
+
