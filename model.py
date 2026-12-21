@@ -175,6 +175,27 @@ def value_features(states):
     theta, omega = s[:, 0], s[:, 1]
     return np.column_stack([np.ones_like(theta), theta**2, theta * omega, omega**2])
 
+# Step 8 - lookahead_q
+import numpy as np
+
+
+def lookahead_q(states, w, gamma):
+    """Q[i, a] = -stage_cost(s_i, TORQUES[a]) + (gamma * value of the next state, or -FALL_COST if it has fallen).
+    The value of a state is value_features(state) @ w. Returns a float array (N, len(TORQUES))."""
+    s = np.atleast_2d(np.asarray(states, dtype=float))
+    w = np.asarray(w, dtype=float)
+    N, n_a = s.shape[0], len(TORQUES)
+    Q = np.empty((N, n_a))
+
+    for a, u in enumerate(TORQUES):
+        s2 = pendulum_step(s, u)
+        cost = np.array([stage_cost(si, u) for si in s], dtype=float)
+        fallen = np.abs([s2[:, 0]]) > THETA_FAIL
+        future = np.where(fallen, -FALL_COST, gamma * (value_features(s2) @ w))
+        Q[:, a] = -cost + future
+    
+    return Q
+
 # Step 10 - linearize
 import numpy as np
 

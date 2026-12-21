@@ -17,6 +17,7 @@ python scaffold.py
 - [x] **5.** value_iteration
 - [x] **6.** run_policy
 - [x] **7.** value_features
+- [x] **8.** lookahead_q
 - [x] **10.** linearize
 - [x] **11.** lqr_gains
 - [x] **12.** lqr_controller
