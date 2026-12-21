@@ -123,6 +123,29 @@ def estimate_model(s_idx, a_idx, rewards, s2_idx, n_states, n_actions):
 
     return P, R
 
+# Step 5 - value_iteration
+import numpy as np
+
+
+def value_iteration(P, R, gamma, tol=1e-6):
+    """Synchronous value iteration from V = 0 until the largest change in a sweep is below tol.
+    Returns (V, policy): V has shape (n_states,), policy is the greedy action per state for that V."""
+    P = np.asarray(P, dtype=float)
+    R = np.asarray(R, dtype=float)
+    V = np.zeros(P.shape[0])
+
+    while True: 
+        Q = R + gamma * (P @ V)
+        V_new = Q.max(axis=1)
+        delta = np.max(np.abs(V_new - V))
+        V = V_new
+        if delta < tol:
+            break
+        
+    Q = R + gamma * (P @ V)
+    policy = np.argmax(Q, axis=1).astype(int)
+    return V, policy
+
 # Step 6 - run_policy
 import numpy as np
 

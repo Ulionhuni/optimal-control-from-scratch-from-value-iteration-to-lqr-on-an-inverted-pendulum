@@ -14,6 +14,7 @@ python scaffold.py
 - [x] **2.** discretize
 - [x] **3.** collect_transitions
 - [x] **4.** estimate_model
+- [x] **5.** value_iteration
 - [x] **6.** run_policy
 - [x] **10.** linearize
 - [x] **11.** lqr_gains
