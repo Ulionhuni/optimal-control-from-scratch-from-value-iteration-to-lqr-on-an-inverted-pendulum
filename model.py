@@ -196,6 +196,23 @@ def lookahead_q(states, w, gamma):
     
     return Q
 
+# Step 9 - fitted_value_iteration
+import numpy as np
+
+
+def fitted_value_iteration(states, gamma, n_iters):
+    """Start from w = 0; n_iters times: targets y = max over torques of lookahead_q(states, w, gamma), then
+    w = least-squares fit of value_features(states) @ w to y. Returns w, a float array (4,)."""
+    s = np.asarray(states, dtype=float)
+    phi = value_features(s)
+    w = np.zeros(4)
+
+    for _ in range(n_iters):
+        y = lookahead_q(s, w, gamma).max(axis=1) # Bellman targets
+        w, *_ = np.linalg.lstsq(phi, y, rcond=None) # project onto span(phi)
+
+    return np.asarray(w, dtype=float)
+
 # Step 10 - linearize
 import numpy as np
 
