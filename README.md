@@ -22,6 +22,7 @@ python scaffold.py
 - [x] **10.** linearize
 - [x] **11.** lqr_gains
 - [x] **12.** lqr_controller
+- [x] **13.** KalmanFilter
 
 ---
 

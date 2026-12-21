@@ -268,3 +268,37 @@ def lqr_controller(gains, u_max=None):
     
     return policy
 
+# Step 13 - KalmanFilter
+import numpy as np
+
+
+class KalmanFilter:
+    """Gaussian belief (x, Sigma) for x' = A x + B u + w, y = C x + v, with cov(w) = W and cov(v) = V."""
+
+    def __init__(self, A, B, C, W, V, x0, Sigma0):
+        self.A = np.array(A, dtype=float)
+        self.B = np.array(B, dtype=float)
+        self.C = np.array(C, dtype=float)
+        self.W = np.array(W, dtype=float)
+        self.V = np.array(V, dtype=float)
+        self.x = np.array(x0, dtype=float)
+        self.Sigma = np.array(Sigma0, dtype=float)
+
+    def predict(self, u):
+        """x <- A x + B u, Sigma <- A Sigma A^T + W. Returns the new x."""
+        u = np.atleast_1d(np.asarray(u, dtype=float))       
+        self.x = self.A @ self.x + self.B @ u
+        self.Sigma = self.A @ self.Sigma @ self.A.T + self.W
+        return self.x
+
+
+    def update(self, y):
+        """K = Sigma C^T (C Sigma C^T + V)^-1, x <- x + K (y - C x), Sigma <- (I - K C) Sigma. Returns the new x."""
+        y = np.atleast_1d(np.asarray(y, dtype=float))       
+        S = self.C @ self.Sigma @ self.C.T + self.V          # innovation covariance (p, p)
+        K = np.linalg.solve(S.T, (self.Sigma @ self.C.T).T).T   # = Sigma @ C^T @  S^-1, shape (n, p)
+        self.x = self.x + K @ (y - self.C @ self.x)
+        n = self.x.shape[0]
+        self.Sigma = (np.eye(n) - K @ self.C) @ self.Sigma
+        return self.x
+
