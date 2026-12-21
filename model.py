@@ -302,3 +302,46 @@ class KalmanFilter:
         self.Sigma = (np.eye(n) - K @ self.C) @ self.Sigma
         return self.x
 
+# Step 14 - run_lqg
+import numpy as np
+
+
+def run_lqg(controller, kf, s0, n_steps, rng, use_filter=True):
+    """Simulate the pendulum with process noise (cov kf.W) and a noisy sensor (kf.C, cov kf.V). The controller
+    acts on the Kalman estimate (use_filter=True) or on the raw reading (use_filter=False).
+    Returns (steps, cost, est_error)."""
+    state = np.array(s0, dtype=float)
+    p = kf.C.shape[0]
+    meas_std = np.sqrt(np.diag(kf.V))
+    proc_std = np.sqrt(np.diag(kf.W))
+
+    cost = 0.0
+    err_total = 0.0
+    steps = 0
+
+    for t in range(n_steps):
+        if abs(state[0]) > THETA_FAIL: # fallen?
+            break
+
+        y = kf.C @ state + meas_std * rng.standard_normal(p) # measure (draw #1)
+
+        if use_filter: # estimate
+            estimate = np.array(kf.update(y), dtype=float)
+        else:
+            estimate = np.array(y, dtype=float)
+
+        err_total += float(np.sum((estimate - state) ** 2)) # estimation error
+
+        u = controller(estimate.copy(), t) # act on the estimate,
+        cost += float(stage_cost(state, u)) # pay for the true state
+
+        state = pendulum_step(state, u) + proc_std * rng.standard_normal(2) # move (draw #2)
+
+        if use_filter: # predict
+            kf.predict(u)
+
+        steps += 1
+
+    est_error = err_total / steps if steps > 0 else 0.0
+    return int(steps), float(cost), float(est_error)
+

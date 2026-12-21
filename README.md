@@ -23,6 +23,7 @@ python scaffold.py
 - [x] **11.** lqr_gains
 - [x] **12.** lqr_controller
 - [x] **13.** KalmanFilter
+- [x] **14.** run_lqg
 
 ---
 
